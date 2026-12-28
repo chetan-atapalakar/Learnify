@@ -157,7 +157,7 @@
   <div class="app">
     <header>
       <div class="brand"><span class="dot"></span> Learnify</div>
-      <div class="hint">Flask + Gemini Chat</div>
+      <div class="hint">Learning assistant · Prototype</div>
     </header>
 
     <div id="messages">
@@ -185,7 +185,27 @@
       return div;
     }
 
-    form.addEventListener("submit", async (e) => {
+    function prototypeReply(question) {
+      const q = question.toLowerCase();
+      if (q.includes("hello") || q.includes("hi") || q.includes("hey")) {
+        return "Hello! I'm Learnify, your learning assistant. Ask me about a subject, concept, or study topic and we'll explore it together.";
+      }
+      if (q.includes("photosynthesis")) {
+        return "Photosynthesis is the process by which green plants make their own food. They use sunlight, water and carbon dioxide to produce glucose and release oxygen.\n\nIn simple terms: sunlight + water + carbon dioxide → glucose + oxygen.\n\nRemember: chlorophyll in the leaves captures the light energy.";
+      }
+      if (q.includes("newton") || q.includes("force")) {
+        return "Newton's laws explain how objects move.\n\n1. First law: An object remains at rest or in uniform motion unless acted on by an external force.\n2. Second law: Force equals mass multiplied by acceleration (F = ma).\n3. Third law: Every action has an equal and opposite reaction.\n\nExample: When you push a wall, the wall pushes back on you with an equal and opposite force.";
+      }
+      if (q.includes("history") || q.includes("independence")) {
+        return "Let's break this topic into context, key events, important people, causes and consequences. For a strong answer, first establish the background, then explain the sequence of events, and finish with its significance.\n\nThis is a prototype response: add an AI service later if you want open-ended answers.";
+      }
+      if (q.includes("math") || q.includes("equation") || q.includes("algebra")) {
+        return "A good way to approach a maths problem is to identify what is given, what you need to find, and which rule connects them. Write the steps clearly and verify the result by substituting it back.\n\nShare a specific problem and this prototype can demonstrate a sample method when it matches a built-in topic.";
+      }
+      return "Thanks for your question! Learnify's chat interface is working in prototype mode. This demo uses a few built-in sample explanations and does not connect to an AI model or external API.\n\nTry asking about photosynthesis, Newton's laws, or algebra to see a sample response.";
+    }
+
+    form.addEventListener("submit", (e) => {
       e.preventDefault();
       const text = input.value.trim();
       if (!text) return;
@@ -196,30 +216,14 @@
       sendBtn.disabled = true;
 
       const pending = addMessage("Thinking...", "bot");
-
-      try {
-        const res = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text }),
-        });
-        const data = await res.json();
+      window.setTimeout(() => {
         pending.remove();
-
-        if (!res.ok || data.error) {
-          addMessage(data.error || `Request failed (${res.status})`, "error");
-        } else {
-          addMessage(data.reply || "Empty reply", "bot");
-        }
-      } catch (err) {
-        pending.remove();
-        addMessage(`Network error: ${err.message}`, "error");
-      } finally {
+        addMessage(prototypeReply(text), "bot");
         input.disabled = false;
         sendBtn.disabled = false;
         input.focus();
-      }
-    });
+      }, 450);
+    });;
   </script>
 </body>
 </html>
